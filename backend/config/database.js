@@ -28,15 +28,31 @@ const { FeedbackSchema } = require("../entities/feedbackEntity");
 const { AuditLogSchema } = require("../entities/auditLogEntity");
 const { SettingsSchema } = require("../entities/settingsEntity");
 
+
 const AppDataSource = new DataSource({
   type: "postgres",
-  host: process.env.DB_HOST || "localhost",
-  port: parseInt(process.env.DB_PORT, 10) || 5432,
-  username: process.env.DB_USER || "postgres",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "mediqueue",
+
+  ...(process.env.DATABASE_URL
+    ? {
+        url: process.env.DATABASE_URL,
+        ssl: {
+          rejectUnauthorized: false,
+        },
+      }
+    : {
+        host: process.env.DB_HOST || "localhost",
+        port: parseInt(process.env.DB_PORT, 10) || 5432,
+        username: process.env.DB_USER || "postgres",
+        password: process.env.DB_PASSWORD || "",
+        database: process.env.DB_NAME || "mediqueue",
+      }),
+
   synchronize: true,
-  logging: process.env.NODE_ENV === "development" && process.env.DB_LOG === "true",
+
+  logging:
+    process.env.NODE_ENV === "development" &&
+    process.env.DB_LOG === "true",
+
   entities: [
     UserSchema,
     PatientSchema,
